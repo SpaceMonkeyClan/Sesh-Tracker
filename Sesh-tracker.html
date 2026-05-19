@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daily Workout Tracker</title>
+    <style>
+        :root {
+            --bg-color: #f4f4f9;
+            --card-bg: #ffffff;
+            --text-main: #333333;
+            --text-muted: #777777;
+            --primary-color: #4CAF50;
+            --primary-hover: #45a049;
+            --secondary-color: #2196F3;
+            --secondary-hover: #0b7dda;
+            --danger-color: #f44336;
+            
+            /* GitHub Heatmap Colors */
+            --level-0: #ebedf0;
+            --level-1: #9be9a8;
+            --level-2: #40c463;
+            --level-3: #30a14e;
+            --level-4: #216e39;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            box-sizing: border-box;
+        }
+
+        .container {
+            background-color: var(--card-bg);
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+        }
+
+        h1 {
+            text-align: center;
+            margin-top: 0;
+            margin-bottom: 24px;
+            font-size: 24px;
+        }
+
+        .exercise-section {
+            margin-bottom: 25px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #eeeeee;
+        }
+
+        .header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .exercise-name {
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .counter {
+            font-size: 16px;
+            color: var(--text-muted);
+        }
+
+        .progress-bar-container {
+            width: 100%;
+            height: 12px;
+            background-color: #e0e0e0;
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 15px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background-color: var(--primary-color);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        button {
+            flex: 1;
+            padding: 10px;
+            border: none;
+            border-radius: 6px;
+            background-color: var(--secondary-color);
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-size: 14px;
+        }
+
+        button:hover {
+            background-color: var(--secondary-hover);
+        }
+
+        .run-btn {
+            background-color: var(--primary-color);
+            width: 100%;
+            padding: 15px;
+            font-size: 16px;
+        }
+
+        .run-btn:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .run-btn.completed {
+            background-color: var(--text-muted);
+        }
+
+        /* Heatmap Styles */
+        .history-section {
+            margin-top: 30px;
+        }
+
+        .history-title {
+            font-size: 16px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .heatmap-container {
+            width: 100%;
+            overflow-x: auto;
+            padding-bottom: 10px;
+        }
+
+        .heatmap {
+            display: grid;
+            grid-template-rows: repeat(7, 12px);
+            grid-auto-flow: column;
+            gap: 3px;
+            width: max-content;
+        }
+
+        .day {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+            background-color: var(--level-0);
+            cursor: pointer;
+            position: relative;
+        }
+
+        .day.hidden {
+            background-color: transparent;
+            cursor: default;
+        }
+
+        .level-1 { background-color: var(--level-1); }
+        .level-2 { background-color: var(--level-2); }
+        .level-3 { background-color: var(--level-3); }
+        .level-4 { background-color: var(--level-4); }
+
+        .legend {
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 10px;
+            gap: 4px;
+        }
+
+        .legend-box {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+        }
+        
+        .reset-btn {
+            margin-top: 20px;
+            background-color: transparent;
+            color: var(--danger-color);
+            border: 1px solid var(--danger-color);
+            width: 100%;
+            padding: 10px;
+        }
+
+        .reset-btn:hover {
+            background-color: #ffeeee;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Daily Goals</h1>
+
+    <div class="exercise-section">
+        <div class="header-row">
+            <span class="exercise-name">Push-ups</span>
+            <span class="counter" id="pushup-counter">0 / 100</span>
+        </div>
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="pushup-bar"></div>
+        </div>
+        <div class="button-group">
+            <button onclick="addReps('pushup', 25)">+25</button>
+            <button onclick="addReps('pushup', 50)">+50</button>
+            <button onclick="addReps('pushup', 100)">+100</button>
+        </div>
+    </div>
+
+    <div class="exercise-section">
+        <div class="header-row">
+            <span class="exercise-name">Squats</span>
+            <span class="counter" id="squat-counter">0 / 100</span>
+        </div>
+        <div class="progress-bar-container">
+            <div class="progress-bar" id="squat-bar"></div>
+        </div>
+        <div class="button-group">
+            <button onclick="addReps('squat', 25)">+25</button>
+            <button onclick="addReps('squat', 50)">+50</button>
+            <button onclick="addReps('squat', 100)">+100</button>
+        </div>
+    </div>
+
+    <div class="exercise-section" style="border-bottom: none; margin-bottom: 0; padding-bottom: 0;">
+        <div class="header-row">
+            <span class="exercise-name">1.5 Mile Run</span>
+            <span class="counter" id="run-status">Pending</span>
+        </div>
+        <button class="run-btn" id="run-btn" onclick="toggleRun()">Mark Complete</button>
+    </div>
+
+    <div class="history-section">
+        <div class="history-title">Activity (Last 365 Days)</div>
+        <div class="heatmap-container">
+            <div class="heatmap" id="heatmap"></div>
+        </div>
+        <div class="legend">
+            <span>Less</span>
+            <div class="legend-box" style="background-color: var(--level-0)"></div>
+            <div class="legend-box" style="background-color: var(--level-1)"></div>
+            <div class="legend-box" style="background-color: var(--level-2)"></div>
+            <div class="legend-box" style="background-color: var(--level-3)"></div>
+            <div class="legend-box" style="background-color: var(--level-4)"></div>
+            <span>More</span>
+        </div>
+    </div>
+
+    <button class="reset-btn" onclick="resetDay()">Reset Today's Progress</button>
+</div>
+
+<script>
+    // State & Constants
+    const MAX_REPS = 100;
+    let trackerHistory = {};
+    let todayKey = "";
+
+    // Helper: Format Date to YYYY-MM-DD reliably
+    function formatDateKey(dateObj) {
+        return dateObj.getFullYear() + '-' + 
+               String(dateObj.getMonth() + 1).padStart(2, '0') + '-' + 
+               String(dateObj.getDate()).padStart(2, '0');
+    }
+
+    // Load from LocalStorage
+    function loadData() {
+        const storedData = localStorage.getItem('workoutHistoryMap');
+        if (storedData) {
+            trackerHistory = JSON.parse(storedData);
+        }
+
+        // Initialize today if it doesn't exist
+        const today = new Date();
+        todayKey = formatDateKey(today);
+        
+        if (!trackerHistory[todayKey]) {
+            trackerHistory[todayKey] = {
+                pushups: 0,
+                squats: 0,
+                runCompleted: false
+            };
+        }
+
+        updateUI();
+    }
+
+    // Save to LocalStorage
+    function saveData() {
+        localStorage.setItem('workoutHistoryMap', JSON.stringify(trackerHistory));
+        updateUI();
+    }
+
+    // Update Reps
+    function addReps(exercise, amount) {
+        let todayData = trackerHistory[todayKey];
+        if (exercise === 'pushup') {
+            todayData.pushups = Math.min(todayData.pushups + amount, MAX_REPS);
+        } else if (exercise === 'squat') {
+            todayData.squats = Math.min(todayData.squats + amount, MAX_REPS);
+        }
+        saveData();
+    }
+
+    // Toggle Run
+    function toggleRun() {
+        trackerHistory[todayKey].runCompleted = !trackerHistory[todayKey].runCompleted;
+        saveData();
+    }
+
+    // Reset Day
+    function resetDay() {
+        if(confirm("Are you sure you want to reset today's progress?")) {
+            trackerHistory[todayKey] = { pushups: 0, squats: 0, runCompleted: false };
+            saveData();
+        }
+    }
+
+    // Update User Interface
+    function updateUI() {
+        const todayData = trackerHistory[todayKey];
+
+        // Update counters
+        document.getElementById('pushup-counter').innerText = `${todayData.pushups} / ${MAX_REPS}`;
+        document.getElementById('squat-counter').innerText = `${todayData.squats} / ${MAX_REPS}`;
+        
+        // Update progress bars
+        document.getElementById('pushup-bar').style.width = `${(todayData.pushups / MAX_REPS) * 100}%`;
+        document.getElementById('squat-bar').style.width = `${(todayData.squats / MAX_REPS) * 100}%`;
+
+        // Update run button
+        const runBtn = document.getElementById('run-btn');
+        const runStatus = document.getElementById('run-status');
+        
+        if (todayData.runCompleted) {
+            runBtn.innerText = "Completed";
+            runBtn.classList.add('completed');
+            runStatus.innerText = "Done ✓";
+            runStatus.style.color = "var(--primary-color)";
+        } else {
+            runBtn.innerText = "Mark Complete";
+            runBtn.classList.remove('completed');
+            runStatus.innerText = "Pending";
+            runStatus.style.color = "var(--text-muted)";
+        }
+
+        renderHeatmap();
+    }
+
+    // Render GitHub-style Heatmap
+    function renderHeatmap() {
+        const heatmap = document.getElementById('heatmap');
+        heatmap.innerHTML = ''; // Clear existing
+
+        const today = new Date();
+        const daysToRender = 365; // 1 year of history
+        
+        // Calculate the start date (364 days ago)
+        let startDate = new Date();
+        startDate.setDate(today.getDate() - (daysToRender - 1));
+
+        // Pad the beginning so the grid aligns correctly with days of the week (Row 0 = Sunday)
+        const startDayOfWeek = startDate.getDay();
+        for (let i = 0; i < startDayOfWeek; i++) {
+            const emptyBox = document.createElement('div');
+            emptyBox.className = 'day hidden';
+            heatmap.appendChild(emptyBox);
+        }
+
+        // Render the actual days
+        for (let i = 0; i < daysToRender; i++) {
+            let currentDate = new Date(startDate);
+            currentDate.setDate(startDate.getDate() + i);
+            const dateStr = formatDateKey(currentDate);
+            
+            const dayData = trackerHistory[dateStr] || { pushups: 0, squats: 0, runCompleted: false };
+            
+            // Calculate achievement level (0 to 3 max goals met)
+            let score = (dayData.pushups / MAX_REPS) + (dayData.squats / MAX_REPS) + (dayData.runCompleted ? 1 : 0);
+            
+            // Map to GitHub levels (0 to 4)
+            let level = 0;
+            if (score === 3) level = 4;
+            else if (score >= 2) level = 3;
+            else if (score > 0.5) level = 2;
+            else if (score > 0) level = 1;
+
+            const box = document.createElement('div');
+            box.className = `day level-${level}`;
+            
+            // Add a title for a native tooltip
+            let statusText = `Run: ${dayData.runCompleted ? 'Done' : 'Missed'}`;
+            box.title = `${dateStr}\nPush-ups: ${dayData.pushups}\nSquats: ${dayData.squats}\n${statusText}`;
+            
+            heatmap.appendChild(box);
+        }
+        
+        // Auto-scroll to the far right (most recent)
+        const container = document.querySelector('.heatmap-container');
+        container.scrollLeft = container.scrollWidth;
+    }
+
+    // Initialize app
+    loadData();
+</script>
+
+</body>
+</html>
